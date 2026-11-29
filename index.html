@@ -17,6 +17,11 @@ try {
     debug: /^(localhost|127\.0\.0\.1)$/.test(location.hostname), // console logging only when testing locally
     track_pageview: false,   // page views are tracked manually ("Page Viewed")
     autocapture: false,
+    // Session Replay: record every session; page text visible, form inputs masked (Mixpanel default),
+    // and the student's name chips (Home + menu) masked.
+    record_sessions_percent: 100,
+    record_mask_all_text: false,
+    record_mask_text_selector: ".name-chip",
     persistence: "localStorage", // github.io is a public suffix, so cookies can't hold the device ID there
     loaded: function(m){ var q = window.__mpOnLoad || []; window.__mpOnLoad = null; q.forEach(function(fn){ try { fn(m); } catch(e){} }); }
   });
@@ -831,6 +836,81 @@ body.no-scroll{overflow:hidden}
     if (isAudio(e) && (e.target.paused || e.target.readyState >= 3)) recStatus(e.target, "idle");
   }, true);
   document.addEventListener("error", function(e){ if (isAudio(e)) recStatus(e.target, "error"); }, true);
+  // ---- Mixpanel: "Recording Failed" (tracking only; never changes playback) ----
+  var REC_TIMEOUT_MS = 15000;               // play pressed but not started after 15s = "Loading timeout"
+  var failedThisVisit = {};                  // once per recording per page visit
+  window.addEventListener("hashchange", function(){ failedThisVisit = {}; });
+  var MEDIA_REASONS = {1:"Loading aborted", 2:"Network error", 3:"Decode error", 4:"File not supported"};
+  function inAppBrowser(){
+    var ua = navigator.userAgent || "";
+    if (window.TelegramWebviewProxy || /Telegram/i.test(ua)) return "Telegram";
+    if (/WhatsApp/i.test(ua)) return "WhatsApp";
+    if (/Instagram/i.test(ua)) return "Instagram";
+    if (/FBAN|FBAV|FB_IAB|FBIOS|MESSENGER/i.test(ua)) return "Facebook";
+    if (/TikTok|musical_ly|BytedanceWebview/i.test(ua)) return "TikTok";
+    if (/Snapchat/i.test(ua)) return "Snapchat";
+    if (/\bLine\//.test(ua)) return "LINE";
+    if (/; wv\)/.test(ua)) return "Yes (unknown app)";
+    return "No";
+  }
+  function connectionType(){
+    try {
+      var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!c) return "";
+      if (c.type === "wifi" || c.type === "ethernet") return c.type;
+      return c.effectiveType || "";
+    } catch(e){ return ""; }
+  }
+  function recordingFailed(a, reason, code, message){
+    try {
+      var src = a.getAttribute("src") || a.currentSrc;
+      if (!src || failedThisVisit[src]) return;
+      failedThisVisit[src] = true;
+      var pp = pageProps();
+      var props = {"Subject": pp["Subject"], "Lecture": pp["Lecture"], "Reason": reason, "In-App Browser": inAppBrowser()};
+      if (code !== undefined && code !== null && code !== "") props["Error Code"] = code;
+      if (message) props["Error Message"] = String(message).slice(0, 255);
+      var ct = connectionType(); if (ct) props["Connection Type"] = ct;
+      mp(function(m){ m.track("Recording Failed", props); });
+    } catch(e){}
+  }
+  // 1) The audio player reports an error
+  document.addEventListener("error", function(e){
+    if (!isAudio(e)) return;
+    var err = e.target.error;
+    recordingFailed(e.target, err ? (MEDIA_REASONS[err.code] || "Unknown error") : "Unknown error", err ? err.code : "", err ? err.message : "");
+  }, true);
+  // 2) A play() call is rejected (observed only; the original promise is returned unchanged)
+  (function(){
+    try {
+      var P = HTMLMediaElement.prototype, orig = P.play;
+      if (!orig || P.__mpPlayWatch) return;
+      P.__mpPlayWatch = true;
+      P.play = function(){
+        var a = this, r = orig.apply(this, arguments);
+        try {
+          if (a.tagName === "AUDIO" && r && typeof r.then === "function") r.then(null, function(err){
+            if (!err || err.name === "AbortError") return;   // cancelled by pause/navigation: not a failure
+            var reason = err.name === "NotAllowedError" ? "Play blocked by browser" : (err.name === "NotSupportedError" ? "File not supported" : "Play failed");
+            recordingFailed(a, reason, err.name, err.message);
+          });
+        } catch(e){}
+        return r;
+      };
+    } catch(e){}
+  })();
+  // 3) Play pressed but the recording keeps loading without starting
+  document.addEventListener("play", function(e){
+    if (!isAudio(e)) return;
+    var a = e.target; clearTimeout(a.__mpLoadTimer);
+    a.__mpLoadTimer = setTimeout(function(){
+      if (!a.paused && a.readyState < 3 && document.contains(a)) recordingFailed(a, "Loading timeout", "", "");
+    }, REC_TIMEOUT_MS);
+  }, true);
+  ["playing","pause","error","emptied"].forEach(function(ev){
+    document.addEventListener(ev, function(e){ if (isAudio(e)) clearTimeout(e.target.__mpLoadTimer); }, true);
+  });
+
   var playedThisVisit = {};
   window.addEventListener("hashchange", function(){ playedThisVisit = {}; });
   document.addEventListener("play", function(e){
@@ -1238,7 +1318,7 @@ body.no-scroll{overflow:hidden}
     var m = /^(fiqh|quran|aqida)-(\d+)(-quiz)?$/.exec(key);
     if (m){
       var c = SUBJ[m[1]].items[+m[2]-1];
-      if (c && !c.soon) return {"Page": (m[3] && c.quiz) ? "quiz" : "lecture", "Subject": T.en[m[1]], "Lecture": c.en};
+      if (c && !c.soon) return {"Page": (m[3] && c.quiz) ? "quiz" : "lecture", "Subject": T.en[m[1]], "Lecture": T.en[m[1]] + " | " + c.en};
       key = m[1];
     }
     if (DOCS[key]) return {"Page": "reader", "Subject": T.en[DOCS[key].subj]};
