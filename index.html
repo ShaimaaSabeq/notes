@@ -720,9 +720,9 @@ body.no-scroll{overflow:hidden}
     {ar:"سنن الفطرة", en:"Sunan al-Fitrah", recs:[{src:"media/fiqh-fitra.mp4", mins:24}], quiz:fitraQuiz},
     {ar:"الوضوء", en:"Wudu", recs:[{src:"media/fiqh-wudu-1.mp4", mins:34},{src:"media/fiqh-wudu-2.mp4", mins:31}], quiz:wuduQuiz},
     {ar:"المسح على الخفين", en:"Wiping over the khuffs", recs:[{src:"media/fiqh-mash.mp4", mins:24}], quiz:mashQuiz},
-    {ar:"الغسل", en:"Ghusl", recs:[{src:"media/fiqh-ghusl.mp4", mins:22}]},
-    {ar:"التيمم", en:"Tayammum", soon:true},
-    {ar:"المسح على الجبيرة", en:"Wiping over a splint", soon:true}
+    {ar:"الغسل", en:"Ghusl", recs:[{src:"media/fiqh-ghusl.mp4", mins:22},{src:"media/fiqh-ghusl-2.mp4", mins:27}]},
+    {ar:"التيمم", en:"Tayammum", recs:[{src:"media/fiqh-tayammum.mp4", mins:35}]},
+    {ar:"الحيض", en:"Menstruation (Hayd)", recs:[{src:"media/fiqh-hayd.mp4", mins:36}]}
   ];
   var quranLectures = [
     {n:"1", ar:"المحاضرة الأولى", en:"Lecture 1", plain:true, recs:[{src:"media/quran-1.mp4", mins:36}]},
@@ -730,7 +730,9 @@ body.no-scroll{overflow:hidden}
     {n:"3", ar:"المحاضرة الثالثة", en:"Lecture 3", plain:true, recs:[{src:"media/quran-3.mp4", mins:43}]},
     {n:"4–5", ar:"المحاضرتان الرابعة والخامسة", en:"Lectures 4 & 5", plain:true, recs:[{src:"media/quran-4-5.mp4", mins:109}]},
     {n:"6", ar:"المحاضرة السادسة", en:"Lecture 6", plain:true, recs:[{src:"media/quran-6.mp4", mins:47}]},
-    {n:"7", ar:"المحاضرة السابعة", en:"Lecture 7", plain:true, recs:[{src:"media/quran-7.mp4", mins:49}]}
+    {n:"7", ar:"المحاضرة السابعة", en:"Lecture 7", plain:true, recs:[{src:"media/quran-7.mp4", mins:49}]},
+    {n:"8", ar:"المحاضرة الثامنة", en:"Lecture 8", plain:true, recs:[{src:"media/quran-8.mp4", mins:51}]},
+    {n:"9", ar:"المحاضرة التاسعة", en:"Lecture 9", plain:true, recs:[{src:"media/quran-9.mp4", mins:52}]}
   ];
   var aqidaLectures = [
     {n:"1", ar:"المحاضرة الأولى", en:"Lecture 1", plain:true, recs:[{src:"media/aqida-1.mp4", mins:68}]},
@@ -739,9 +741,11 @@ body.no-scroll{overflow:hidden}
     {n:"5", ar:"المحاضرة الخامسة", en:"Lecture 5", plain:true, recs:[{src:"media/aqida-5.mp4", mins:53}]},
     {n:"6", ar:"المحاضرة السادسة", en:"Lecture 6", plain:true, recs:[{src:"media/aqida-6.mp4", mins:52}]},
     {n:"7", ar:"المحاضرة السابعة", en:"Lecture 7", plain:true, recs:[{src:"media/aqida-7.mp4", mins:56}]},
-    {n:"8", ar:"المحاضرة الثامنة", en:"Lecture 8", plain:true, recs:[{src:"media/aqida-8.mp4", mins:61}]}
+    {n:"8", ar:"المحاضرة الثامنة", en:"Lecture 8", plain:true, recs:[{src:"media/aqida-8.mp4", mins:61}]},
+    {n:"9", ar:"المحاضرة التاسعة", en:"Lecture 9", plain:true, recs:[{src:"media/aqida-9.mp4", mins:54}]},
+    {n:"10", ar:"المحاضرة العاشرة", en:"Lecture 10", plain:true, recs:[{src:"media/aqida-10.mp4", mins:55}]}
   ];
-  var SUBJ = {fiqh:{items:fiqhChapters, docs:["fiqh-book"]}, quran:{items:quranLectures, total:7, docs:["quran-book","quran-review"]}, aqida:{items:aqidaLectures, total:8, docs:["aqida-book","aqida-review"]}};
+  var SUBJ = {fiqh:{items:fiqhChapters, docs:["fiqh-book"]}, quran:{items:quranLectures, total:9, docs:["quran-book","quran-review"]}, aqida:{items:aqidaLectures, total:10, docs:["aqida-book","aqida-review"]}};
   var chevSvg = '<svg class="chev flip" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
   function num(n){ return lang === "ar" ? n.toLocaleString("ar-EG") : String(n); }
   function label(c){ return c.plain ? c[lang] : T[lang].chapter + ' ' + c[lang]; }
